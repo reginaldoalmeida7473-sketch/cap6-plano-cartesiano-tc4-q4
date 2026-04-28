@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produto Cartesiano A × B - Plano Interativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1050px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 3px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .canvas-section {
+            flex: 1;
+            min-width: 520px;
+            position: relative;
+        }
+
+        .info-section {
+            flex: 0 0 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        canvas {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: #fafafa;
+            display: block;
+            width: 100%;
+            height: auto;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .canvas-hint {
+            text-align: center;
+            color: #888;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .given-set-box {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .given-set-box h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .set-display {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            text-align: center;
+            color: #333;
+            letter-spacing: 0.5px;
+            line-height: 1.6;
+        }
+
+        .progress-box {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .progress-box.complete {
+            background: #c8e6c9;
+            animation: glow 1.5s infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.6); }
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: #2e7d32;
+            font-size: 14px;
+        }
+
+        .progress-count {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-top: 5px;
+        }
+
+        .legend-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .legend-box h3 {
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 2px solid rgba(0,0,0,0.2);
+        }
+
+        .summary-box {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .summary-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .summary-box h3 {
+            color: #2e7d32;
+            margin-bottom: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-undo {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-undo:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+        }
+
+        .btn-reset {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-auto {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-auto:hover {
+            background: #388e3c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .canvas-section {
+                min-width: 100%;
+            }
+            
+            .info-section {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>📐</span> Produto Cartesiano A × B
+            <span>📐</span>
+        </h1>
+        <p class="subtitle">Clique em qualquer interseção da grade • Azul = correto • Vermelho = errado</p>
+
+        <div class="main-content">
+            <!-- Canvas Section -->
+            <div class="canvas-section">
+                <canvas id="cartesianCanvas" width="580" height="580"></canvas>
+                <div class="canvas-hint">🖱️ Clique em qualquer interseção para marcar • Clique novamente para desmarcar</div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="info-section">
+                <!-- Conjuntos dados -->
+                <div class="given-set-box">
+                    <h3>📋 Conjuntos Dados:</h3>
+                    <div class="set-display">
+                        A = {2, 5, 7}<br>
+                        B = {2, 4, 8}
+                    </div>
+                </div>
+
+                <!-- Progresso -->
+                <div class="progress-box" id="progressBox">
+                    <div class="progress-text" id="progressText">
+                        🎯 Localize os 9 pares de A × B
+                    </div>
+                    <div class="progress-count" id="progressCount">
+                        0 / 9
+                    </div>
+                </div>
+
+                <!-- Legenda -->
+                <div class="legend-box">
+                    <h3>🎨 Legenda</h3>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:#4caf50;"></div>
+                            <span>Par correto (pertence a A × B)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:#f44336;"></div>
+                            <span>Par errado (não pertence a A × B)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumo -->
+                <div class="summary-box" id="summaryBox">
+                    <h3>🎉 Conjunto A × B Completo!</h3>
+                    <div class="set-display" id="summarySet" style="margin-top:8px;"></div>
+                    <p style="color:#666; font-size:12px; margin-top:6px;">
+                        Total: <strong>9 pares ordenados</strong> (|A| × |B| = 3 × 3)
+                    </p>
+                </div>
+
+                <!-- Controles -->
+                <div class="btn-group">
+                    <button class="btn-undo" onclick="undoLastPoint()">↩️ Desfazer</button>
+                    <button class="btn-auto" onclick="autoComplete()">✨ Revelar</button>
+                    <button class="btn-reset" onclick="resetAll()">🔄 Recomeçar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('cartesianCanvas');
+        const ctx = canvas.getContext('2d');
+        const WIDTH = canvas.width;
+        const HEIGHT = canvas.height;
+
+        // Dados do problema
+        const setA = [2, 5, 7];
+        const setB = [2, 4, 8];
+        
+        // Todos os pares de A × B (corretos)
+        const allPairs = [];
+        setA.forEach(a => {
+            setB.forEach(b => {
+                allPairs.push({ x: a, y: b });
+            });
+        });
+        // allPairs = [(2,2),(2,4),(2,8),(5,2),(5,4),(5,8),(7,2),(7,4),(7,8)]
+
+        // TODOS os pontos que o estudante clicou (corretos e errados)
+        let allPlacedPoints = [];  // { x, y }
+        let hoveredCoords = null;
+        let animatingPair = null;
+
+        // Margens e escala
+        const MARGIN_TOP = 50;
+        const MARGIN_BOTTOM = 55;
+        const MARGIN_LEFT = 60;
+        const MARGIN_RIGHT = 30;
+        
+        const GRID_WIDTH = WIDTH - MARGIN_LEFT - MARGIN_RIGHT;
+        const SCALE = GRID_WIDTH / 9;  // Vai de 0 a 9 no eixo X
+        
+        const OFFSET_X = MARGIN_LEFT;
+        const OFFSET_Y = HEIGHT - MARGIN_BOTTOM;
+
+        // Conversão de coordenadas
+        function toPixelX(x) { return OFFSET_X + x * SCALE; }
+        function toPixelY(y) { return OFFSET_Y - y * SCALE; }
+
+        function toPlaneCoord(px, py) {
+            const x = Math.round((px - OFFSET_X) / SCALE);
+            const y = Math.round((OFFSET_Y - py) / SCALE);
+            return { x, y };
+        }
+
+        // Verifica se é um par correto (pertence a A × B)
+        function isCorrectPair(x, y) {
+            return allPairs.some(p => p.x === x && p.y === y);
+        }
+
+        // Verifica se já foi clicado
+        function isAlreadyPlaced(x, y) {
+            return allPlacedPoints.some(p => p.x === x && p.y === y);
+        }
+
+        // Adiciona ponto (qualquer um)
+        function togglePoint(x, y) {
+            if (isAlreadyPlaced(x, y)) {
+                // Remover
+                allPlacedPoints = allPlacedPoints.filter(p => !(p.x === x && p.y === y));
+            } else {
+                // Adicionar
+                allPlacedPoints.push({ x, y });
+                animatingPair = { x, y };
+                setTimeout(() => { animatingPair = null; render(); }, 400);
+            }
+        }
+
+        // Conta apenas os corretos
+        function countCorrectPoints() {
+            return allPlacedPoints.filter(p => isCorrectPair(p.x, p.y)).length;
+        }
+
+        // Desenho
+        function drawGrid() {
+            ctx.strokeStyle = '#e8e8e8';
+            ctx.lineWidth = 0.5;
+
+            for (let i = 0; i <= 9; i++) {
+                const x = OFFSET_X + i * SCALE;
+                ctx.beginPath();
+                ctx.moveTo(x, MARGIN_TOP);
+                ctx.lineTo(x, OFFSET_Y);
+                ctx.stroke();
+
+                const y = OFFSET_Y - i * SCALE;
+                ctx.beginPath();
+                ctx.moveTo(OFFSET_X, y);
+                ctx.lineTo(WIDTH - MARGIN_RIGHT, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawAxes() {
+            ctx.strokeStyle = '#999';
+            ctx.lineWidth = 2;
+
+            // Eixo X
+            ctx.beginPath();
+            ctx.moveTo(OFFSET_X - 10, OFFSET_Y);
+            ctx.lineTo(WIDTH - MARGIN_RIGHT + 10, OFFSET_Y);
+            ctx.stroke();
+
+            // Eixo Y
+            ctx.beginPath();
+            ctx.moveTo(OFFSET_X, OFFSET_Y + 10);
+            ctx.lineTo(OFFSET_X, MARGIN_TOP - 10);
+            ctx.stroke();
+
+            // Setas
+            ctx.fillStyle = '#999';
+            ctx.beginPath();
+            ctx.moveTo(WIDTH - MARGIN_RIGHT + 5, OFFSET_Y - 5);
+            ctx.lineTo(WIDTH - MARGIN_RIGHT + 15, OFFSET_Y);
+            ctx.lineTo(WIDTH - MARGIN_RIGHT + 5, OFFSET_Y + 5);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(OFFSET_X - 5, MARGIN_TOP - 5);
+            ctx.lineTo(OFFSET_X, MARGIN_TOP - 15);
+            ctx.lineTo(OFFSET_X + 5, MARGIN_TOP - 5);
+            ctx.fill();
+
+            // Rótulos
+            ctx.font = 'bold 13px "Segoe UI"';
+            ctx.fillStyle = '#999';
+            ctx.fillText('x', WIDTH - MARGIN_RIGHT + 18, OFFSET_Y + 3);
+            ctx.fillText('y', OFFSET_X + 3, MARGIN_TOP - 18);
+
+            // Números nos eixos
+            ctx.font = '12px "Segoe UI"';
+            ctx.fillStyle = '#666';
+            for (let i = 0; i <= 9; i++) {
+                if (i > 0) {
+                    ctx.fillText(i, toPixelX(i) - 4, OFFSET_Y + 18);
+                    ctx.fillText(i, OFFSET_X - 25, toPixelY(i) + 5);
+                }
+            }
+            ctx.fillText('O', OFFSET_X - 16, OFFSET_Y + 18);
+        }
+
+        function drawPlacedPoint(x, y, isCorrect, number) {
+            const px = toPixelX(x);
+            const py = toPixelY(y);
+            
+            const isNew = animatingPair && animatingPair.x === x && animatingPair.y === y;
+            const size = isNew ? 13 : 10;
+
+            // Cor baseada em correto/errado
+            const mainColor = isCorrect ? '#4caf50' : '#f44336';
+            const darkColor = isCorrect ? '#2e7d32' : '#c62828';
+
+            // Sombra
+            ctx.shadowColor = 'rgba(0,0,0,0.25)';
+            ctx.shadowBlur = 5;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+
+            // Círculo principal
+            ctx.fillStyle = mainColor;
+            ctx.strokeStyle = darkColor;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(px, py, size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Reset sombra
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+
+            // Ícone ✓ ou ✗
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 10px "Segoe UI"';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isCorrect ? '✓' : '✗', px, py);
+
+            // Número (ordem)
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 8px "Segoe UI"';
+            ctx.fillText(number, px, py - size - 4);
+
+            // Coordenada abaixo
+            ctx.fillStyle = darkColor;
+            ctx.font = '9px "Courier New"';
+            ctx.fillText(`(${x},${y})`, px, py + 17);
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, WIDTH, HEIGHT);
+            
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(0, 0, WIDTH, HEIGHT);
+            
+            drawGrid();
+            drawAxes();
+
+            // Título
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 15px "Segoe UI"';
+            ctx.textAlign = 'center';
+            ctx.fillText('A × B = {2, 5, 7} × {2, 4, 8}', WIDTH / 2, 25);
+            ctx.textAlign = 'start';
+
+            // Destacar hover (qualquer interseção)
+            if (hoveredCoords && !isAlreadyPlaced(hoveredCoords.x, hoveredCoords.y)) {
+                const px = toPixelX(hoveredCoords.x);
+                const py = toPixelY(hoveredCoords.y);
+                const halfSize = SCALE / 2 - 2;
+
+                // Cor do hover: verde se for par esperado, cinza se não
+                const isExpected = isCorrectPair(hoveredCoords.x, hoveredCoords.y);
+                
+                ctx.fillStyle = isExpected ? 'rgba(76, 175, 80, 0.2)' : 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(px - halfSize, py - halfSize, halfSize * 2, halfSize * 2);
+
+                ctx.strokeStyle = isExpected ? '#4caf50' : '#999';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([3, 3]);
+                ctx.strokeRect(px - halfSize, py - halfSize, halfSize * 2, halfSize * 2);
+                ctx.setLineDash([]);
+
+                // Mostrar coordenada
+                ctx.fillStyle = isExpected ? '#4caf50' : '#666';
+                ctx.font = 'bold 12px "Courier New"';
+                ctx.textAlign = 'center';
+                ctx.fillText(`(${hoveredCoords.x},${hoveredCoords.y})`, px, py - 16);
+                ctx.textAlign = 'start';
+            }
+
+            // Desenhar TODOS os pontos colocados
+            allPlacedPoints.forEach((point, index) => {
+                const correct = isCorrectPair(point.x, point.y);
+                drawPlacedPoint(point.x, point.y, correct, index + 1);
+            });
+
+            // Atualizar UI
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const correctCount = countCorrectPoints();
+            const total = allPairs.length;
+            
+            document.getElementById('progressCount').textContent = `${correctCount} / ${total}`;
+            
+            const progressBox = document.getElementById('progressBox');
+            
+            if (correctCount === total) {
+                progressBox.classList.add('complete');
+                document.getElementById('progressText').textContent = '✅ Todos os pares corretos localizados!';
+                
+                const summaryBox = document.getElementById('summaryBox');
+                summaryBox.classList.add('show');
+                document.getElementById('summarySet').textContent = 
+                    'A × B = {' + allPairs.map(p => `(${p.x},${p.y})`).join(', ') + '}';
+            } else {
+                progressBox.classList.remove('complete');
+                document.getElementById('progressText').textContent = 
+                    `🎯 Continue! Faltam ${total - correctCount} pares corretos.`;
+                
+                document.getElementById('summaryBox').classList.remove('show');
+            }
+        }
+
+        // Event listeners
+        canvas.addEventListener('mousemove', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = WIDTH / rect.width;
+            const scaleY = HEIGHT / rect.height;
+            
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            const coord = toPlaneCoord(mouseX, mouseY);
+            
+            if (coord.x >= 0 && coord.x <= 9 && coord.y >= 0 && coord.y <= 9) {
+                const px = toPixelX(coord.x);
+                const py = toPixelY(coord.y);
+                if (px >= OFFSET_X && px <= WIDTH - MARGIN_RIGHT && py >= MARGIN_TOP && py <= OFFSET_Y) {
+                    hoveredCoords = coord;
+                    canvas.style.cursor = 'pointer';
+                } else {
+                    hoveredCoords = null;
+                    canvas.style.cursor = 'default';
+                }
+            } else {
+                hoveredCoords = null;
+                canvas.style.cursor = 'default';
+            }
+
+            canvas.title = coord ? `Coordenadas: (${coord.x}, ${coord.y})` : '';
+            render();
+        });
+
+        canvas.addEventListener('click', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = WIDTH / rect.width;
+            const scaleY = HEIGHT / rect.height;
+            
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            const coord = toPlaneCoord(mouseX, mouseY);
+            
+            if (!coord || coord.x < 0 || coord.x > 9 || coord.y < 0 || coord.y > 9) return;
+            
+            const px = toPixelX(coord.x);
+            const py = toPixelY(coord.y);
+            if (px < OFFSET_X || px > WIDTH - MARGIN_RIGHT || py < MARGIN_TOP || py > OFFSET_Y) return;
+
+            // Aceita QUALQUER clique
+            togglePoint(coord.x, coord.y);
+            render();
+        });
+
+        canvas.addEventListener('mouseleave', function() {
+            hoveredCoords = null;
+            render();
+        });
+
+        // Touch events
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = WIDTH / rect.width;
+            const scaleY = HEIGHT / rect.height;
+            
+            const mouseX = (touch.clientX - rect.left) * scaleX;
+            const mouseY = (touch.clientY - rect.top) * scaleY;
+
+            const coord = toPlaneCoord(mouseX, mouseY);
+            
+            if (!coord || coord.x < 0 || coord.x > 9 || coord.y < 0 || coord.y > 9) return;
+            
+            const px = toPixelX(coord.x);
+            const py = toPixelY(coord.y);
+            if (px < OFFSET_X || px > WIDTH - MARGIN_RIGHT || py < MARGIN_TOP || py > OFFSET_Y) return;
+
+            // Aceita QUALQUER toque
+            togglePoint(coord.x, coord.y);
+            render();
+        }, { passive: false });
+
+        // Funções dos botões
+        window.undoLastPoint = function() {
+            if (allPlacedPoints.length > 0) {
+                allPlacedPoints.pop();
+                render();
+            }
+        };
+
+        window.autoComplete = function() {
+            // Remove todos e adiciona apenas os corretos
+            allPlacedPoints = [];
+            allPairs.forEach(pair => {
+                allPlacedPoints.push({ x: pair.x, y: pair.y });
+            });
+            render();
+        };
+
+        window.resetAll = function() {
+            allPlacedPoints = [];
+            document.getElementById('summaryBox').classList.remove('show');
+            render();
+        };
+
+        // Inicializar
+        render();
+    </script>
+</body>
+</html>
